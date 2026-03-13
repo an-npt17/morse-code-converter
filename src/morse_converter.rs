@@ -1,34 +1,28 @@
-use japanese::{charset, converter};
+use chinese_telegraph::Table;
+use chinese_telegraph::to_telegraph_string;
 use ripmors::encode_string;
 
 pub struct MorseConverter {}
 
 impl MorseConverter {
     pub fn morse_converter(&self, text: &str) -> String {
-        let mut katakana_text = String::with_capacity(text.len());
-
-        if !text.chars().all(charset::is_kana) {
-            for c in text.chars() {
-                if charset::is_kanji(c) {
-                    katakana_text.push(converter::convert_hiragana_to_katakana(c));
-                } else {
-                    katakana_text.push(c);
-                }
-            }
-        } else {
-            for c in text.chars() {
-                katakana_text.push(c);
-            }
-        }
-
-        println!("Original text: {text}, Converted text: {katakana_text}");
-        encode_string(&katakana_text.to_string()) // Encode all of them
+        text.chars()
+            .filter_map(|ch| {
+                let char_str = ch.to_string();
+                // Convert character to 4-digit telegraph code, e.g. "6638"
+                let code = to_telegraph_string(&char_str, Table::Both)?;
+                // Encode that 4-digit string as Morse
+                let morse = encode_string(&code);
+                Some(morse)
+            })
+            // Separate each character's Morse block with " / "
+            .collect::<Vec<_>>()
+            .join("    ")
     }
 }
 #[cfg(test)]
 mod tests {
     use super::*;
-    use japanese::{charset, converter};
     use ripmors::encode_string;
 
     #[test]
