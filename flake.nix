@@ -30,6 +30,7 @@
             buildInputs = [
               openssl
               pkg-config
+              libudev-zero
               rust-bin.beta.latest.default
               rust-analyzer
               cargo

@@ -13,11 +13,14 @@ impl MorseConverter {
                 let code = to_telegraph_string(&char_str, Table::Both)?;
                 // Encode that 4-digit string as Morse
                 let morse = encode_string(&code);
+                println!(
+                    "Character: '{}', Telegraph Code: '{}', Morse: '{}'",
+                    char_str, code, morse
+                );
                 Some(morse)
             })
-            // Separate each character's Morse block with " / "
             .collect::<Vec<_>>()
-            .join("    ")
+            .join("/")
     }
 }
 #[cfg(test)]
@@ -28,13 +31,11 @@ mod tests {
     #[test]
     fn test_morse_converter_with_katakana() {
         let converter = MorseConverter {};
-        let input = "hello\nhi"; // already Katakana
+        let input = "流亮苗跳休書";
         let output = converter.morse_converter(input);
 
-        // The result should not be empty
         assert!(!output.is_empty(), "Morse code should not be empty");
 
-        // Ensure encode_string does something meaningful
         assert_eq!(output, encode_string(&input.to_string()));
     }
 }
